@@ -188,6 +188,7 @@ function cambiarVista(vista) {
 }
 
 function cerrarModal(e, id) {
+  if (id === "modal-auth") return;
   if (e.target.id === id) document.getElementById(id).classList.add("hidden");
 }
 
