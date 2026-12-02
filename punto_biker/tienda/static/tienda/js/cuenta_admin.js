@@ -51,61 +51,46 @@ function actualizarUIUsuario() {
   const authZone = document.getElementById("auth-zone");
   const adminBtns = document.querySelectorAll(".admin-only");
   const btnCompras = document.getElementById("btn-mis-compras");
+  if (!authZone) return;
 
   if (!sesionActual) {
     adminBtns.forEach(b => b.classList.add("hidden"));
-    btnCompras.classList.add("hidden");
-    authZone.innerHTML = `<button class="btn-amber" onclick="abrirModalAuth('login')">Ingresar</button>`;
+    if (btnCompras) btnCompras.classList.add("hidden");
+    authZone.innerHTML = `<button type="button" class="btn-amber" onclick="abrirModalAuth('login')" style="white-space:nowrap;">Ingresar</button>`;
     return;
   }
 
   const esAdmin = sesionActual.rol === "admin";
   adminBtns.forEach(b => b.classList.toggle("hidden", !esAdmin));
-  btnCompras.classList.remove("hidden");
+  if (btnCompras) btnCompras.classList.remove("hidden");
+
+  const nombreSeguro = SEGURIDAD.sanitizar(sesionActual.nombre || "Usuario");
+  const iniciales = (sesionActual.nombre || "U")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(p => p[0] ? p[0].toUpperCase() : "")
+    .join("") || "U";
 
   authZone.innerHTML = `
     <div class="perfil-dropdown-wrap" style="position:relative;">
-      <button type="button" class="user-pill" onclick="toggleMenuPerfil(event)" style="cursor:pointer;">
-        <span class="role-badge ${esAdmin ? '' : 'client'}">${esAdmin ? 'ADMIN' : 'CLIENTE'}</span>
-        <strong>${SEGURIDAD.sanitizar(sesionActual.nombre.split(" ")[0])}</strong>
-        <span style="font-size:0.7rem;opacity:0.8;">▼</span>
+      <button type="button" class="user-pill" onclick="toggleMenuPerfil(event)" style="cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap;">
+        <span style="width:26px;height:26px;border-radius:999px;background:#f97316;color:#111113;font-weight:700;font-size:0.75rem;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${iniciales}</span>
+        <strong style="max-width:160px;overflow:hidden;text-overflow:ellipsis;">${nombreSeguro}</strong>
+        <span class="role-badge ${esAdmin ? '' : 'client'}" style="font-size:0.65rem;">${esAdmin ? 'ADMIN' : 'CLIENTE'}</span>
+        <span style="font-size:0.7rem;opacity:0.8;">?</span>
       </button>
 
-      <div id="menu-perfil-dropdown" class="hidden" style="position:absolute;right:0;top:calc(100% + 8px);width:230px;background:#141416;border:1px solid #27272a;border-radius:10px;padding:12px;box-shadow:0 12px 30px rgba(0,0,0,0.75);z-index:9999;">
+      <div id="menu-perfil-dropdown" class="hidden" style="position:absolute;right:0;top:calc(100% + 8px);width:240px;background:#141416;border:1px solid #27272a;border-radius:10px;padding:12px;box-shadow:0 12px 30px rgba(0,0,0,0.75);z-index:9999;">
         <div style="border-bottom:1px solid #27272a;padding-bottom:8px;margin-bottom:8px;">
-          <div style="font-weight:700;color:#fff;font-size:0.85rem;">${SEGURIDAD.sanitizar(sesionActual.nombre)}</div>
-          <div style="color:#a1a1aa;font-size:0.72rem;word-break:break-all;">${SEGURIDAD.sanitizar(sesionActual.email)}</div>
-          <span class="role-badge ${esAdmin ? '' : 'client'}" style="display:inline-block;margin-top:4px;">${esAdmin ? 'ADMINISTRADOR' : 'CLIENTE VERIFICADO'}</span>
+          <div style="font-size:0.85rem;font-weight:700;color:#fff;">${nombreSeguro}</div>
+          <div style="font-size:0.72rem;color:#a1a1aa;overflow:hidden;text-overflow:ellipsis;">${SEGURIDAD.sanitizar(sesionActual.email || "")}</div>
         </div>
-
-        <button type="button" onclick="cambiarVista('compras');cerrarMenuPerfil()" style="width:100%;text-align:left;background:transparent;border:none;color:#e4e4e7;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:0.8rem;">
-          Mis Boletas y Compras
-        </button>
-
-        ${esAdmin ? `
-          <button type="button" onclick="cambiarVista('inventario');cerrarMenuPerfil()" style="width:100%;text-align:left;background:transparent;border:none;color:#f97316;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:0.8rem;">
-            Panel de Inventario
-          </button>
-          <button type="button" onclick="cambiarVista('ventas');cerrarMenuPerfil()" style="width:100%;text-align:left;background:transparent;border:none;color:#f97316;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:0.8rem;">
-            Reporte de Ventas
-          </button>
-          <button type="button" onclick="cambiarVista('usuarios');cerrarMenuPerfil()" style="width:100%;text-align:left;background:transparent;border:none;color:#f97316;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:0.8rem;">
-            Control de Usuarios
-          </button>
-          <button type="button" onclick="cambiarVista('config-pagos');cerrarMenuPerfil()" style="width:100%;text-align:left;background:transparent;border:none;color:#f97316;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:0.8rem;">
-            Configurar QR / Pagos
-          </button>
-        ` : ''}
-
-        <div style="border-top:1px solid #27272a;margin-top:8px;padding-top:8px;">
-          <button type="button" onclick="cerrarSesion()" style="width:100%;background:#dc2626;color:#fff;border:none;padding:8px;border-radius:6px;font-weight:700;cursor:pointer;font-size:0.8rem;">
-            Cerrar Sesión
-          </button>
-        </div>
+        <button type="button" onclick="cambiarVista('compras');cerrarMenuPerfil()" style="width:100%;text-align:left;background:transparent;border:none;color:#e4e4e7;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:0.8rem;">Mis Boletas / Compras</button>
+        <button type="button" onclick="cerrarSesion();cerrarMenuPerfil()" style="width:100%;text-align:left;background:transparent;border:none;color:#f87171;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:0.8rem;margin-top:4px;">Cerrar sesi?n</button>
       </div>
     </div>
   `;
-  SEGURIDAD.reiniciarTimerSesion();
 }
 
 function toggleMenuPerfil(e) {
