@@ -175,8 +175,7 @@ async function procesarRecuperarPass(e) {
   mostrarMensajeWebAuth("Contraseña actualizada y cifrada con SHA-256. Ya puedes ingresar.", true);
 }
 
-async 
-function cerrarSesion() {
+async function cerrarSesion() {
   sesionActual = null;
   clearTimeout(SEGURIDAD.timerInactividad);
   guardarTodoDB();
@@ -644,5 +643,6 @@ async function cerrarSesion() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  sincronizarSesionBackendPB();
+  if (typeof sincronizarSesionBackendPB === "function") sincronizarSesionBackendPB();
+  if (typeof renderCatalogo === "function") renderCatalogo();
 });
