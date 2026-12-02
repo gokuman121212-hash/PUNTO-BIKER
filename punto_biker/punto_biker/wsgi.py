@@ -1,4 +1,4 @@
-"""
+﻿"""
 WSGI config for punto_biker project.
 
 It exposes the WSGI callable as a module-level variable named ``application``.
@@ -14,3 +14,6 @@ from django.core.wsgi import get_wsgi_application
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'punto_biker.settings')
 
 application = get_wsgi_application()
+
+app = application
+
