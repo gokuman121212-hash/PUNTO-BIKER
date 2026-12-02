@@ -1,2 +1,4 @@
 Django==5.1.7
 whitenoise==6.8.2
+dj-database-url
+psycopg[binary]
