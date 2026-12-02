@@ -521,6 +521,8 @@ inicializarAdminCifrado().then(() => {
 });
 
 function obtenerCsrfTokenPB() {
+  const metaCsrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+  if (metaCsrf) return metaCsrf;
   const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
   return match ? decodeURIComponent(match[1]) : "";
 }
