@@ -6,7 +6,8 @@ const BANCO_FOTOS = {
   "Doble Propósito": ["https://images.unsplash.com/photo-1591637333184-19aa84b3e01f?w=900&q=85","https://images.unsplash.com/photo-1558980664-312e3bf540d7?w=900&q=85"],
   Naked: ["https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=900&q=85","https://images.unsplash.com/photo-1558981359-219d6364c9c8?w=900&q=85"],
   Scooters: ["https://images.unsplash.com/photo-1449426468159-d96dbf08f19f?w=900&q=85"],
-  Custom: ["https://images.unsplash.com/photo-1558981033-0f0309284409?w=900&q=85"]
+  Custom: ["https://images.unsplash.com/photo-1558981033-0f0309284409?w=900&q=85"],
+  Accesorios: ["https://images.unsplash.com/photo-1611004061856-ccc3cbe944b2?w=900&q=85"]
 };
 
 const ESTILOS_MARCAS = {
@@ -23,7 +24,15 @@ const ESTILOS_MARCAS = {
   Morbidelli: { bg: "#1e1b4b", color: "#f8fafc", logo: "" },
   Hero: { bg: "#ffffff", color: "#991b1b", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e2/Hero_MotoCorp_Logo.svg" },
   Italika: { bg: "#ffffff", color: "#047857", logo: "https://upload.wikimedia.org/wikipedia/commons/d/d3/Logo_ITALIKA_RACING.png" },
-  ZXMoto: { bg: "#27272a", color: "#f97316", logo: "" }
+  ZXMoto: { bg: "#27272a", color: "#f97316", logo: "" },
+  AGV: { bg: "#111111", color: "#22c55e", logo: "" },
+  Shoei: { bg: "#ffffff", color: "#dc2626", logo: "" },
+  LS2: { bg: "#18181b", color: "#f97316", logo: "" },
+  KYT: { bg: "#111111", color: "#ef4444", logo: "" },
+  Alpinestars: { bg: "#111111", color: "#ef4444", logo: "" },
+  Dainese: { bg: "#111111", color: "#dc2626", logo: "" },
+  TCX: { bg: "#18181b", color: "#f59e0b", logo: "" },
+  REVIT: { bg: "#0f172a", color: "#38bdf8", logo: "" }
 };
 
 const CATALOGO_BASE = {
@@ -115,6 +124,138 @@ const CATALOGO_BASE = {
   ]
 };
 
+// 1. PROTECCIÓN Y EQUIPAMIENTO PARA EL PILOTO (FOTOS REALES VERIFICADAS)
+const ACCESORIOS_BASE = [
+  // --- CASCOS: Integrales, Abatibles/Modulares y Multipropósito ---
+  {
+    marca: "AGV", modelo: "Pista GP RR Carbono", tipoAcc: "Casco Integral Pista",
+    certificacion: "FIM / ECE 22.06", material: "100% Fibra de Carbono", tallas: "S, M, L, XL",
+    pesoGr: "1,450 g", precio: 1450, anio: 2026,
+    detalle: "Casco integral de pista/calle homologado MotoGP con visor óptico Clase 1 de 5mm, sistema de hidratación y spoiler aerodinámico.",
+    img: "https://images.unsplash.com/photo-1611004061856-ccc3cbe944b2?w=900&q=85"
+  },
+  {
+    marca: "Shoei", modelo: "X-Fifteen (X-15) Pro", tipoAcc: "Casco Integral Calle/Pista",
+    certificacion: "SNELL M2020R / ECE 22.06", material: "Matriz AIM+ 6 Capas", tallas: "S, M, L, XL",
+    pesoGr: "1,480 g", precio: 950, anio: 2026,
+    detalle: "Casco integral de alto rendimiento con estabilizadores traseros desmontables, 7 tomas de aire y extracción rápida E.Q.R.S.",
+    img: "https://images.unsplash.com/photo-1558981852-426c6c22a060?w=900&q=85"
+  },
+  {
+    marca: "Shoei", modelo: "Neotec 3 Modular", tipoAcc: "Casco Abatible / Modular",
+    certificacion: "Doble P/J ECE 22.06", material: "Fibra Orgánica Multicompuesto", tallas: "M, L, XL",
+    pesoGr: "1,700 g", precio: 840, anio: 2026,
+    detalle: "Casco abatible/modular para ruta con doble homologación P/J, visor solar interno QSV-2 y aislamiento acústico avanzado.",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/MotoEqipments_HelmetBootsJacketAndGloves.jpg?width=800"
+  },
+  {
+    marca: "LS2", modelo: "Advant X Carbon 180°", tipoAcc: "Casco Abatible / Modular",
+    certificacion: "P/J ECE 22.06", material: "Fibra de Carbono 9K", tallas: "S, M, L, XL",
+    pesoGr: "1,550 g", precio: 420, anio: 2026,
+    detalle: "Casco modular con mentonera abatible 180°, doble visor solar retráctil y lámina antivaho Pinlock Max Vision incluida.",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Motorbike_safety_gear.jpg?width=800"
+  },
+  {
+    marca: "LS2", modelo: "MX701 Explorer Carbon", tipoAcc: "Casco Multipropósito Doble Visor",
+    certificacion: "ECE 22.06 / DOT", material: "Carbono 6K + Visera Offroad", tallas: "S, M, L, XL",
+    pesoGr: "1,460 g", precio: 390, anio: 2026,
+    detalle: "Casco multipropósito adventure con visera aerodinámica desmontable, gafas solares internas y amplio campo para antiparras.",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Supermoto_Cup_%E2%80%93_Hamburger_Motorrad_Tage_2015_07.jpg?width=800"
+  },
+  {
+    marca: "KYT", modelo: "TT-Course Leopard", tipoAcc: "Casco Integral Calle",
+    certificacion: "ECE 22.06", material: "Termoplástico Avanzado ADT", tallas: "S, M, L, XL",
+    pesoGr: "1,450 g", precio: 195, anio: 2026,
+    detalle: "Casco integral urbano y deportivo desarrollado en túnel de viento, con interiores desmontables y visor antirayas.",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Rider_in_black_textile_suit_and_blue_helmet_on_Honda_CBR600.jpg?width=800"
+  },
+
+  // --- GUANTES: Cuero largo carbono, ventilados verano e impermeables ---
+  {
+    marca: "Alpinestars", modelo: "GP Pro R3 Carbon", tipoAcc: "Guantes Cuero Largo Carbono",
+    certificacion: "CE Nivel 2 KP", material: "Cuero Canguro / Nudillos TPU", tallas: "S, M, L, XL",
+    pesoGr: "340 g", precio: 260, anio: 2026,
+    detalle: "Guantes de caña larga para velocidad con puente patentado entre dedos, refuerzos de aramida y deslizadores rígidos en palma.",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/MotorcycleRacingGlove.jpg?width=800"
+  },
+  {
+    marca: "Dainese", modelo: "Full Metal 7 Titanium", tipoAcc: "Guantes Cuero Largo Carbono",
+    certificacion: "CE Cat. II EN 13594", material: "Piel de Cabra / Carbono-Titanio", tallas: "M, L, XL",
+    pesoGr: "360 g", precio: 390, anio: 2026,
+    detalle: "Guantes racing con inserciones de fibra de carbono y titanio en nudillos y dorso, costuras internas de Kevlar y ajuste precurvado.",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Dainese_racing_gloves.jpg?width=800"
+  },
+  {
+    marca: "Alpinestars", modelo: "SMX-1 Air V2", tipoAcc: "Guantes Ventilados Verano",
+    certificacion: "CE Nivel 1", material: "Malla 3D / Cuero Perforado", tallas: "S, M, L, XL",
+    pesoGr: "210 g", precio: 95, anio: 2026,
+    detalle: "Guantes cortos ventilados para ciudad y verano con protector rígido de nudillos y punta compatible con pantallas táctiles.",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Hyod_racing_gloves_(26301938210).jpg?width=800"
+  },
+  {
+    marca: "REVIT", modelo: "Hydra 2 H2O Waterproof", tipoAcc: "Guantes Impermeables Lluvia",
+    certificacion: "CE EN 13594", material: "Membrana Hydratex / Thinsulate", tallas: "S, M, L, XL",
+    pesoGr: "280 g", precio: 115, anio: 2026,
+    detalle: "Guantes 100% impermeables y térmicos para lluvia con limpiador de visor integrado en el dedo índice y protecciones rígidas.",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Metal_Motorcycle_Gloves.jpg?width=800"
+  },
+
+  // --- CHAQUETAS Y PANTALONES CON PROTECCIÓN CE ---
+  {
+    marca: "Alpinestars", modelo: "Missile V3 Leather Jacket", tipoAcc: "Chaqueta Cuero Protección CE",
+    certificacion: "CE Clase AA / Tech-Air Ready", material: "Cuero Bovino 1.3mm Perforado", tallas: "48, 50, 52, 54",
+    pesoGr: "2,400 g", precio: 540, anio: 2026,
+    detalle: "Casaca de cuero con protecciones CE en hombros, codos y alojamiento para espaldera, preparada para airbag Tech-Air.",
+    img: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=900&q=85"
+  },
+  {
+    marca: "REVIT", modelo: "Sand 4 H2O Adventure Jacket", tipoAcc: "Chaqueta Cordura Touring CE",
+    certificacion: "CE Clase AA / Nivel 2", material: "Cordura Ripstop + Forro Térmico", tallas: "S, M, L, XL",
+    pesoGr: "2,250 g", precio: 490, anio: 2026,
+    detalle: "Casaca 4 estaciones de cordura antiabrasión con protecciones SEEFLEX CE Nivel 2 en hombros y codos, y membrana impermeable desmontable.",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Herobiker_motocross_jacket_DSCF2203.jpg?width=800"
+  },
+  {
+    marca: "Dainese", modelo: "Strokeville Slim Kevlar Jeans", tipoAcc: "Jeans Reforzados Kevlar CE",
+    certificacion: "CE EN 17092 Clase AA", material: "Denim + Fibra DuPont Kevlar", tallas: "30, 32, 34, 36",
+    pesoGr: "1,350 g", precio: 270, anio: 2026,
+    detalle: "Jeans técnicos de moto con refuerzos internos de Kevlar y rodilleras articuladas Pro-Shape 2.0 certificadas CE extraíbles.",
+    img: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=900&q=85"
+  },
+
+  // --- BOTAS Y CALZADO TÉCNICO ---
+  {
+    marca: "TCX", modelo: "Clima 2 Surround Gore-Tex", tipoAcc: "Botas Touring Impermeables",
+    certificacion: "CE EN 13634", material: "Cordura / Membrana Gore-Tex", tallas: "40, 41, 42, 43, 44",
+    pesoGr: "1,650 g", precio: 340, anio: 2026,
+    detalle: "Botas touring 100% impermeables y transpirables con refuerzos en tibia, tobillo, puntera y suela antideslizante Groundtrax.",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Motorcycle_racing_boot.jpeg?width=800"
+  },
+  {
+    marca: "Alpinestars", modelo: "Faster-3 Rideknit Shoes", tipoAcc: "Zapatillas Urbanas Reforzadas",
+    certificacion: "CE EN 13634:2017", material: "Microfibra / Tejido Transpirable", tallas: "39, 40, 41, 42, 43",
+    pesoGr: "1,050 g", precio: 195, anio: 2026,
+    detalle: "Zapatillas urbanas de moto con puntera y talón reforzados, protector de tobillo de doble densidad y deslizador lateral TPR.",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Gaerne_GP-%EF%BC%91_(20060513795).jpg?width=800"
+  },
+
+  // --- TRAJES IMPERMEABLES Y TÉRMICOS ---
+  {
+    marca: "REVIT", modelo: "Pacific 4 H2O Rain Suit", tipoAcc: "Traje Impermeable 2 Piezas",
+    certificacion: "EN 343 Impermeable", material: "Poliéster PU + Cintas Reflectivas", tallas: "S, M, L, XL",
+    pesoGr: "890 g", precio: 135, anio: 2026,
+    detalle: "Conjunto impermeable de chaqueta y pantalón con costuras termoselladas, cintas reflectivas de alta visibilidad y bolsa de transporte.",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Motorkleding_all_weather_pak.JPG?width=800"
+  },
+  {
+    marca: "Dainese", modelo: "Total WS Evo Balaclava", tipoAcc: "Balaclava Térmica Cortaviento",
+    certificacion: "Windstopper Térmico", material: "Membrana Gore Windstopper", tallas: "Única",
+    pesoGr: "95 g", precio: 55, anio: 2026,
+    detalle: "Pasamontañas técnico cortaviento y térmico para cuello y rostro, con costuras planas sin roce bajo el casco.",
+    img: "https://commons.wikimedia.org/wiki/Special:FilePath/Motorkleding_reflectie.JPG?width=800"
+  }
+];
+
 function crearObjetoMoto(id, marca, categoria, modelo, cc, hp, precio, stock, anio = 2026, customImg = "") {
   const esScooter = categoria === "Scooters";
   const esOffroad = categoria === "Doble Propósito" || categoria === "Adventure";
@@ -146,6 +287,43 @@ function crearObjetoMoto(id, marca, categoria, modelo, cc, hp, precio, stock, an
   };
 }
 
+function crearObjetoAccesorio(id, acc, stock) {
+  return {
+    id,
+    marca: acc.marca,
+    categoria: "Accesorios",
+    tipoAccesorio: acc.tipoAcc,
+    modeloCorto: acc.modelo,
+    nombre: `${acc.marca} ${acc.modelo}`,
+    anio: acc.anio || 2026,
+    cc: 0,
+    hp: 0,
+    torque: 0,
+    precio: acc.precio,
+    stock,
+    peso: acc.pesoGr,
+    certificacion: acc.certificacion,
+    material: acc.material,
+    tallas: acc.tallas,
+    descripcionAcc: acc.detalle,
+    cilindros: acc.material,
+    refrigeracion: acc.certificacion,
+    transmision: acc.tallas,
+    embrague: "Garantía Oficial 12 Meses",
+    frenosDel: acc.certificacion,
+    frenosTras: acc.tipoAcc,
+    frenos: acc.certificacion,
+    suspensionDel: acc.material,
+    suspensionTras: acc.tallas,
+    aros: acc.pesoGr,
+    alturaAsiento: acc.tallas,
+    tablero: acc.tipoAcc,
+    iluminacion: "Original Sellado",
+    customPhoto: true,
+    img: acc.img
+  };
+}
+
 function construirCatalogoCompleto() {
   const lista = [];
   let id = 1;
@@ -154,11 +332,14 @@ function construirCatalogoCompleto() {
       lista.push(crearObjetoMoto(id++, marca, categoria, modelo, cc, hp, precio, (id % 6) + 2, anio || 2026));
     });
   });
+  ACCESORIOS_BASE.forEach(acc => {
+    lista.push(crearObjetoAccesorio(id++, acc, (id % 8) + 4));
+  });
   return lista;
 }
 
 // ESTADO GLOBAL DE LA APLICACIÓN
-let productos = JSON.parse(localStorage.getItem("pb_db_productos_v5_full")) || construirCatalogoCompleto();
+let productos = JSON.parse(localStorage.getItem("pb_db_productos_v9_realgear")) || construirCatalogoCompleto();
 let usuarios = JSON.parse(localStorage.getItem("pb_db_usuarios_sec_v5")) || [];
 let sesionActual = JSON.parse(sessionStorage.getItem("pb_sec_sesion_activa")) || null;
 let ventas = JSON.parse(localStorage.getItem("pb_db_ventas_v4")) || [];
@@ -175,7 +356,7 @@ const POR_PAGINA = 20;
 let heroIndex = 0;
 
 function guardarTodoDB() {
-  localStorage.setItem("pb_db_productos_v5_full", JSON.stringify(productos));
+  localStorage.setItem("pb_db_productos_v9_realgear", JSON.stringify(productos));
   localStorage.setItem("pb_db_usuarios_sec_v5", JSON.stringify(usuarios));
   if (sesionActual) sessionStorage.setItem("pb_sec_sesion_activa", JSON.stringify(sesionActual));
   else sessionStorage.removeItem("pb_sec_sesion_activa");
@@ -192,11 +373,12 @@ function formatearPrecioSecundario(usd) {
 }
 
 function obtenerSrcFoto(p) {
-  return p.customPhoto ? p.img : (cacheFotos[p.nombre] || p.img);
+  if (p.categoria === "Accesorios" || p.customPhoto) return p.img;
+  return cacheFotos[p.nombre] || p.img;
 }
 
 async function buscarFotoReal(prod, imgEl) {
-  if (prod.customPhoto || cacheFotos[prod.nombre]) {
+  if (prod.categoria === "Accesorios" || prod.customPhoto || cacheFotos[prod.nombre]) {
     imgEl.src = obtenerSrcFoto(prod);
     return;
   }

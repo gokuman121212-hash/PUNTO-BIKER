@@ -86,8 +86,10 @@ function recortarFondoMotoCanvas(imgEl) {
 function renderHeroDestacada() {
   const heroCont = document.getElementById("hero-moto-destacada");
   if (!heroCont || !productos.length) return;
-  const topMotos = productos.filter(m => m.stock > 0).sort((a, b) => b.precio - a.precio).slice(0, 5);
-  const listaHero = topMotos.length ? topMotos : productos.slice(0, 5);
+  const soloMotos = productos.filter(m => m.categoria !== "Accesorios");
+  const topMotos = soloMotos.filter(m => m.stock > 0).sort((a, b) => b.precio - a.precio).slice(0, 5);
+  const listaHero = topMotos.length ? topMotos : soloMotos.slice(0, 5);
+  if (!listaHero.length) return;
   if (heroIndex >= listaHero.length) heroIndex = 0;
   const estrella = listaHero[heroIndex];
   const codigoModelo = estrella.nombre.replace(estrella.marca, "").trim() || estrella.nombre;
@@ -151,14 +153,55 @@ function renderHeroDestacada() {
 }
 
 function cambiarHeroMoto(delta) { heroIndex = (heroIndex + delta + 5) % 5; renderHeroDestacada(); }
-function irACatalogo() { cambiarVista("tienda"); setTimeout(() => document.getElementById("vista-tienda")?.scrollIntoView({ behavior: "smooth" }), 60); }
+
+function irACatalogo() {
+  cambiarVista("tienda");
+  document.querySelectorAll('#filtro-tipo-lista input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+  document.querySelectorAll(".chk-marca").forEach(cb => { cb.checked = false; });
+  configurarModoSidebar(false);
+  resetPaginaYRender();
+  setTimeout(() => document.getElementById("vista-tienda")?.scrollIntoView({ behavior: "smooth" }), 60);
+}
+
 function irASedes() { document.getElementById("footer-sedes")?.scrollIntoView({ behavior: "smooth" }); }
 
 function filtrarPorCategoriaNav(cat) {
   cambiarVista("tienda");
+  document.querySelectorAll(".chk-marca").forEach(cb => { cb.checked = false; });
   document.querySelectorAll('#filtro-tipo-lista input[type="checkbox"]').forEach(cb => { cb.checked = (cb.value === cat); });
+  configurarModoSidebar(cat === "Accesorios");
   resetPaginaYRender();
   setTimeout(() => document.getElementById("vista-tienda")?.scrollIntoView({ behavior: "smooth" }), 60);
+}
+
+function configurarModoSidebar(esAccesorios) {
+  const slider = document.getElementById("filtro-precio");
+  if (slider) {
+    if (esAccesorios) {
+      slider.max = 2000;
+      slider.step = 25;
+      slider.value = 2000;
+    } else {
+      slider.max = 180000;
+      slider.step = 500;
+      slider.value = 180000;
+    }
+    document.getElementById("precio-max-label").innerText = formatearPrecio(Number(slider.value));
+  }
+
+  document.querySelectorAll(".sidebar-filtros details.filtro-acordeon").forEach(det => {
+    const titulo = (det.querySelector("summary")?.innerText || "").toUpperCase();
+    if (titulo.includes("CILINDRADA") || titulo.includes("TRANSMISIÓN") || titulo.includes("FRENOS")) {
+      det.style.display = esAccesorios ? "none" : "";
+    }
+  });
+
+  const subconjunto = productos.filter(p => esAccesorios ? p.categoria === "Accesorios" : p.categoria !== "Accesorios");
+  const marcas = [...new Set(subconjunto.map(p => p.marca))].sort();
+  const marcaLista = document.getElementById("filtro-marca-lista");
+  if (marcaLista) {
+    marcaLista.innerHTML = marcas.map(m => `<label><input type="checkbox" class="chk-marca" value="${m}" onchange="resetPaginaYRender()"> ${m}</label>`).join("");
+  }
 }
 
 function renderCarruselMarcas() {
@@ -174,6 +217,9 @@ function renderCarruselMarcas() {
 
 function filtrarPorMarcaCarrusel(marca) {
   cambiarVista("tienda");
+  const esMarcaAcc = productos.some(p => p.marca === marca && p.categoria === "Accesorios");
+  configurarModoSidebar(esMarcaAcc);
+  document.querySelectorAll('#filtro-tipo-lista input[type="checkbox"]').forEach(cb => { cb.checked = esMarcaAcc ? (cb.value === "Accesorios") : false; });
   document.querySelectorAll('#filtro-marca-lista input[type="checkbox"]').forEach(cb => { cb.checked = (cb.value === marca); });
   resetPaginaYRender();
 }
@@ -195,11 +241,18 @@ function actualizarPrecioFiltro() {
 }
 
 function inicializarSidebar() {
-  document.getElementById("total-modelos-inv").innerText = productos.length;
-  const marcas = [...new Set(productos.map(p => p.marca))].sort();
-  document.getElementById("filtro-marca-lista").innerHTML = marcas.map(m => `<label><input type="checkbox" class="chk-marca" value="${m}" onchange="resetPaginaYRender()"> ${m}</label>`).join("");
+  const invEl = document.getElementById("total-modelos-inv");
+  if (invEl) invEl.innerText = productos.length;
   const tipos = [...new Set(productos.map(p => p.categoria))];
-  document.getElementById("filtro-tipo-lista").innerHTML = tipos.map(t => `<label><input type="checkbox" class="chk-tipo" value="${t}" onchange="resetPaginaYRender()"> ${t}</label>`).join("");
+  document.getElementById("filtro-tipo-lista").innerHTML = tipos.map(t => `<label><input type="checkbox" class="chk-tipo" value="${t}" onchange="alCambiarCategoriaSidebar()"> ${t}</label>`).join("");
+  configurarModoSidebar(false);
+}
+
+function alCambiarCategoriaSidebar() {
+  const tiposSel = [...document.querySelectorAll(".chk-tipo:checked")].map(c => c.value);
+  const soloAcc = tiposSel.length === 1 && tiposSel[0] === "Accesorios";
+  configurarModoSidebar(soloAcc);
+  resetPaginaYRender();
 }
 
 function limpiarFiltros() {
@@ -207,8 +260,8 @@ function limpiarFiltros() {
   document.querySelectorAll(".chk-marca, .chk-tipo").forEach(c => c.checked = false);
   document.querySelectorAll("input[type='radio'][value='Todos']").forEach(r => r.checked = true);
   document.getElementById("filtro-stock").checked = false;
-  document.getElementById("filtro-precio").value = 180000;
-  actualizarPrecioFiltro();
+  configurarModoSidebar(false);
+  resetPaginaYRender();
 }
 
 function resetPaginaYRender() { paginaActual = 1; renderCatalogo(); }
@@ -230,17 +283,27 @@ function renderCatalogo() {
   const soloStock = document.getElementById("filtro-stock").checked;
   const orden = document.getElementById("ordenar-por").value;
 
+  const viendoAccesorios = tiposSel.length === 1 && tiposSel[0] === "Accesorios";
+
   let filtrados = productos.filter(p => {
-    if (txt && !`${p.nombre} ${p.categoria} ${p.cc}cc ${p.anio}`.toLowerCase().includes(txt)) return false;
+    const esAcc = p.categoria === "Accesorios";
+    if (!tiposSel.length && !marcasSel.length && !txt && esAcc) return false;
+
+    const textoBusqueda = `${p.nombre} ${p.categoria} ${p.tipoAccesorio || ""} ${p.material || ""} ${p.cc}cc ${p.anio}`.toLowerCase();
+    if (txt && !textoBusqueda.includes(txt)) return false;
     if (anioSel !== "Todos" && String(p.anio) !== anioSel) return false;
     if (marcasSel.length && !marcasSel.includes(p.marca)) return false;
     if (tiposSel.length && !tiposSel.includes(p.categoria)) return false;
     if (p.precio > maxPrecio) return false;
-    if (motorSel === "baja" && p.cc > 250) return false;
-    if (motorSel === "media" && (p.cc <= 250 || p.cc > 750)) return false;
-    if (motorSel === "alta" && p.cc <= 750) return false;
-    if (transSel !== "Todos" && !p.transmision.includes(transSel.replace("Mecánica ", ""))) return false;
-    if (frenosSel !== "Todos" && p.frenos !== frenosSel) return false;
+
+    if (!esAcc) {
+      if (motorSel === "baja" && p.cc > 250) return false;
+      if (motorSel === "media" && (p.cc <= 250 || p.cc > 750)) return false;
+      if (motorSel === "alta" && p.cc <= 750) return false;
+      if (transSel !== "Todos" && !p.transmision.includes(transSel.replace("Mecánica ", ""))) return false;
+      if (frenosSel !== "Todos" && p.frenos !== frenosSel) return false;
+    }
+
     if (soloStock && p.stock === 0) return false;
     return true;
   });
@@ -255,27 +318,36 @@ function renderCatalogo() {
   const inicio = (paginaActual - 1) * POR_PAGINA;
   const visibles = filtrados.slice(inicio, inicio + POR_PAGINA);
 
-  info.innerHTML = `<strong>${filtrados.length}</strong> motocicletas en catálogo`;
-  grid.innerHTML = visibles.map(p => `
-    <article class="card">
-      <div class="card-img-wrap" onclick="verDetalleMoto(${p.id})">
-        <span class="year-pill">${p.anio}</span>
-        <img id="img-moto-${p.id}" src="${obtenerSrcFoto(p)}" alt="${p.nombre}" />
-      </div>
-      <div class="card-body">
-        <div class="card-tags"><span class="marca-tag">${p.marca}</span><span class="badge">${p.categoria}</span></div>
-        <h3 onclick="verDetalleMoto(${p.id})">${p.nombre}</h3>
-        <div class="specs">${p.cc}cc • ${p.hp} HP • Año ${p.anio}<br/>${p.frenos}</div>
-        <div class="precio">${formatearPrecio(p.precio)}</div>
-        <div class="precio-alt">${formatearPrecioSecundario(p.precio)}</div>
-        <div class="stock ${p.stock === 0 ? 'agotado' : ''}">${p.stock > 0 ? `Stock: ${p.stock} unid.` : 'AGOTADO'}</div>
-        <div class="card-actions">
-          <button class="btn-dark-outline" onclick="verDetalleMoto(${p.id})">Ver Ficha</button>
-          <button class="btn-amber" ${p.stock === 0 ? 'disabled' : ''} onclick="agregarCarrito(${p.id})">Agregar</button>
+  const etiquetaContador = viendoAccesorios ? "artículos de equipamiento para el piloto (Rider Gear)" : "motocicletas en catálogo";
+  info.innerHTML = `<strong>${filtrados.length}</strong> ${etiquetaContador}`;
+
+  grid.innerHTML = visibles.map(p => {
+    const esAcc = p.categoria === "Accesorios";
+    const specsHtml = esAcc
+      ? `${p.tipoAccesorio || "Equipamiento"} • ${p.certificacion || "CE"}<br/>Tallas: ${p.tallas || "Única"}`
+      : `${p.cc}cc • ${p.hp} HP • Año ${p.anio}<br/>${p.frenos}`;
+
+    return `
+      <article class="card">
+        <div class="card-img-wrap" onclick="verDetalleMoto(${p.id})">
+          <span class="year-pill">${esAcc ? (p.tipoAccesorio?.split(" ")[0] || "GEAR") : p.anio}</span>
+          <img id="img-moto-${p.id}" src="${obtenerSrcFoto(p)}" alt="${p.nombre}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1611004061856-ccc3cbe944b2?w=900&q=85';" />
         </div>
-      </div>
-    </article>
-  `).join("");
+        <div class="card-body">
+          <div class="card-tags"><span class="marca-tag">${p.marca}</span><span class="badge">${p.categoria}</span></div>
+          <h3 onclick="verDetalleMoto(${p.id})">${p.nombre}</h3>
+          <div class="specs">${specsHtml}</div>
+          <div class="precio">${formatearPrecio(p.precio)}</div>
+          <div class="precio-alt">${formatearPrecioSecundario(p.precio)}</div>
+          <div class="stock ${p.stock === 0 ? 'agotado' : ''}">${p.stock > 0 ? `Stock: ${p.stock} unid.` : 'AGOTADO'}</div>
+          <div class="card-actions">
+            <button class="btn-dark-outline" onclick="verDetalleMoto(${p.id})">Ver Ficha</button>
+            <button class="btn-amber" ${p.stock === 0 ? 'disabled' : ''} onclick="agregarCarrito(${p.id})">Agregar</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
 
   visibles.forEach(p => { const el = document.getElementById(`img-moto-${p.id}`); if (el) buscarFotoReal(p, el); });
   pagBar.innerHTML = totalPaginas > 1 ? `<button ${paginaActual === 1 ? 'disabled' : ''} onclick="paginaActual--;renderCatalogo();window.scrollTo(0,0)">← Anterior</button><span>${paginaActual} / ${totalPaginas}</span><button ${paginaActual === totalPaginas ? 'disabled' : ''} onclick="paginaActual++;renderCatalogo();window.scrollTo(0,0)">Siguiente →</button>` : "";
@@ -284,47 +356,50 @@ function renderCatalogo() {
 function verDetalleMoto(id) {
   const p = productos.find(m => m.id === id);
   if (!p) return;
-  const inicialUsd = Math.round(p.precio * 0.30);
-  const cuota24Usd = Math.round((p.precio - inicialUsd) / 24);
-  const msgWa = encodeURIComponent(`Hola PUNTO BIKER, me interesa la ${p.nombre} (${p.anio}).`);
+  const esAcc = p.categoria === "Accesorios";
+  const msgWa = encodeURIComponent(`Hola PUNTO BIKER, me interesa el producto ${p.nombre} (${p.anio}).`);
   const similares = productos.filter(m => m.categoria === p.categoria && m.id !== p.id).slice(0, 4);
 
-  document.getElementById("detalle-moto-contenido").innerHTML = `
-    <div class="det-topbar">
-      <button class="btn-dark-outline" onclick="cambiarVista('tienda')">← Volver al Catálogo</button>
-      <span class="det-breadcrumb">Catálogo / ${p.categoria} / <strong>${p.nombre}</strong></span>
-    </div>
-    <div class="det-hero-card">
-      <div class="det-gallery"><span class="det-year-badge">MODELO ${p.anio}</span><img src="${obtenerSrcFoto(p)}" alt="${p.nombre}" /></div>
-      <div class="det-summary">
-        <div class="det-badges">
-          <span class="marca-tag">${p.marca}</span><span class="badge">${p.categoria}</span>
-          <span class="det-stock-pill ${p.stock === 0 ? 'out' : ''}">${p.stock > 0 ? `En Stock (${p.stock} unid.)` : 'Agotado'}</span>
-        </div>
-        <h1 class="det-title">${p.nombre}</h1>
-        <p class="det-subtitle">Motocicleta ${p.categoria.toLowerCase()} con motor ${p.cilindros.toLowerCase()} de ${p.cc}cc, transmisión ${p.transmision.toLowerCase()} y frenos ${p.frenos}.</p>
-        <div class="det-price-card">
-          <div><small>PRECIO CONTADO (USD)</small><div class="det-price-main">$${p.precio.toLocaleString()} <span>USD</span></div></div>
-          <div class="det-price-divider"></div>
-          <div><small>EQUIVALENTE EN SOLES</small><div class="det-price-pen">S/ ${Math.round(p.precio * TASA_PEN).toLocaleString()}</div></div>
-        </div>
-        <div class="det-finance-box">
-          <div class="det-finance-head"><span>Financiamiento Referencial</span><strong>30% Inicial ($${inicialUsd.toLocaleString()})</strong></div>
-          <div class="det-finance-values"><span>24 cuotas de: <strong>$${cuota24Usd.toLocaleString()}/mes</strong></span><span>Entrega inmediata</span></div>
-        </div>
-        <div class="det-quick-kpis">
-          <div><span>Cilindrada</span><strong>${p.cc} cc</strong></div>
-          <div><span>Potencia</span><strong>${p.hp} HP</strong></div>
-          <div><span>Torque</span><strong>${p.torque} Nm</strong></div>
-          <div><span>Peso</span><strong>${p.peso} kg</strong></div>
-        </div>
-        <div class="det-cta-row">
-          <button class="btn-amber" style="flex:1;padding:14px;" ${p.stock === 0 ? 'disabled' : ''} onclick="agregarCarrito(${p.id});toggleCarrito()">${p.stock > 0 ? 'Agregar al Carrito y Reservar' : 'Sin Stock'}</button>
-          <a href="https://wa.me/51963213014?text=${msgWa}" target="_blank" class="btn-wa-cotizar">Cotizar por WhatsApp</a>
-        </div>
+  const subtituloDetalle = esAcc
+    ? (p.descripcionAcc || `${p.tipoAccesorio} fabricado en ${p.material} con homologación ${p.certificacion}.`)
+    : `Motocicleta ${p.categoria.toLowerCase()} con motor ${p.cilindros.toLowerCase()} de ${p.cc}cc, transmisión ${p.transmision.toLowerCase()} y frenos ${p.frenos}.`;
+
+  const kpisHtml = esAcc
+    ? `
+      <div><span>Tipo</span><strong>${p.tipoAccesorio || "Equipamiento"}</strong></div>
+      <div><span>Homologación</span><strong>${p.certificacion || "CE"}</strong></div>
+      <div><span>Tallas</span><strong>${p.tallas || "Única"}</strong></div>
+      <div><span>Peso</span><strong>${p.peso}</strong></div>
+    `
+    : `
+      <div><span>Cilindrada</span><strong>${p.cc} cc</strong></div>
+      <div><span>Potencia</span><strong>${p.hp} HP</strong></div>
+      <div><span>Torque</span><strong>${p.torque} Nm</strong></div>
+      <div><span>Peso</span><strong>${p.peso} kg</strong></div>
+    `;
+
+  const tabsHtml = esAcc
+    ? `
+      <div class="det-tabs-bar">
+        <button type="button" class="det-tab active" onclick="cambiarTabFicha('motor', this)">1. Ficha de Equipamiento</button>
+        <button type="button" class="det-tab" onclick="cambiarTabFicha('chasis', this)">2. Seguridad y Garantía</button>
       </div>
-    </div>
-    <div class="det-specs-section">
+      <div id="tab-ficha-motor" class="det-tab-content"><div class="det-spec-grid">
+        <div class="det-spec-item"><span>Marca</span><strong>${p.marca}</strong></div>
+        <div class="det-spec-item"><span>Tipo de Prenda / Casco</span><strong>${p.tipoAccesorio}</strong></div>
+        <div class="det-spec-item"><span>Material Principal</span><strong>${p.material}</strong></div>
+        <div class="det-spec-item"><span>Tallas Disponibles</span><strong>${p.tallas}</strong></div>
+        <div class="det-spec-item"><span>Peso Aproximado</span><strong>${p.peso}</strong></div>
+        <div class="det-spec-item"><span>Colección</span><strong>Temporada ${p.anio}</strong></div>
+      </div></div>
+      <div id="tab-ficha-chasis" class="det-tab-content hidden"><div class="det-spec-grid">
+        <div class="det-spec-item"><span>Certificación</span><strong>${p.certificacion}</strong></div>
+        <div class="det-spec-item"><span>Estado</span><strong>Nuevo / Sellado de Fábrica</strong></div>
+        <div class="det-spec-item"><span>Garantía</span><strong>12 Meses por Defectos de Fábrica</strong></div>
+        <div class="det-spec-item"><span>Disponibilidad</span><strong>Entrega Inmediata en Tienda</strong></div>
+      </div></div>
+    `
+    : `
       <div class="det-tabs-bar">
         <button type="button" class="det-tab active" onclick="cambiarTabFicha('motor', this)">1. Motor y Transmisión</button>
         <button type="button" class="det-tab" onclick="cambiarTabFicha('chasis', this)">2. Chasis y Frenos</button>
@@ -350,8 +425,40 @@ function verDetalleMoto(id) {
         <div class="det-spec-item"><span>Tanque</span><strong>${p.tanque}</strong></div>
         <div class="det-spec-item"><span>Tablero</span><strong>${p.tablero}</strong></div>
       </div></div>
+    `;
+
+  document.getElementById("detalle-moto-contenido").innerHTML = `
+    <div class="det-topbar">
+      <button class="btn-dark-outline" onclick="cambiarVista('tienda')">← Volver al Catálogo</button>
+      <span class="det-breadcrumb">Catálogo / ${p.categoria} / <strong>${p.nombre}</strong></span>
     </div>
-    ${similares.length ? `<div class="det-related-box"><h3>Otras ${p.categoria}</h3><div class="det-related-grid">${similares.map(s => `<div class="det-related-card" onclick="verDetalleMoto(${s.id})"><img src="${obtenerSrcFoto(s)}" /><div><small>${s.marca} • ${s.anio}</small><strong>${s.nombre}</strong><span>$${s.precio.toLocaleString()} USD</span></div></div>`).join("")}</div></div>` : ""}
+    <div class="det-hero-card">
+      <div class="det-gallery"><span class="det-year-badge">${esAcc ? p.tipoAccesorio.toUpperCase() : `MODELO ${p.anio}`}</span><img src="${obtenerSrcFoto(p)}" alt="${p.nombre}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1611004061856-ccc3cbe944b2?w=900&q=85';" /></div>
+      <div class="det-summary">
+        <div class="det-badges">
+          <span class="marca-tag">${p.marca}</span><span class="badge">${p.categoria}</span>
+          <span class="det-stock-pill ${p.stock === 0 ? 'out' : ''}">${p.stock > 0 ? `En Stock (${p.stock} unid.)` : 'Agotado'}</span>
+        </div>
+        <h1 class="det-title">${p.nombre}</h1>
+        <p class="det-subtitle">${subtituloDetalle}</p>
+        <div class="det-price-card">
+          <div><small>PRECIO CONTADO (USD)</small><div class="det-price-main">$${p.precio.toLocaleString()} <span>USD</span></div></div>
+          <div class="det-price-divider"></div>
+          <div><small>EQUIVALENTE EN SOLES</small><div class="det-price-pen">S/ ${Math.round(p.precio * TASA_PEN).toLocaleString()}</div></div>
+        </div>
+        <div class="det-quick-kpis">
+          ${kpisHtml}
+        </div>
+        <div class="det-cta-row">
+          <button class="btn-amber" style="flex:1;padding:14px;" ${p.stock === 0 ? 'disabled' : ''} onclick="agregarCarrito(${p.id});toggleCarrito()">${p.stock > 0 ? 'Agregar al Carrito y Reservar' : 'Sin Stock'}</button>
+          <a href="https://wa.me/51963213014?text=${msgWa}" target="_blank" class="btn-wa-cotizar">Cotizar por WhatsApp</a>
+        </div>
+      </div>
+    </div>
+    <div class="det-specs-section">
+      ${tabsHtml}
+    </div>
+    ${similares.length ? `<div class="det-related-box"><h3>Otros en ${p.categoria}</h3><div class="det-related-grid">${similares.map(s => `<div class="det-related-card" onclick="verDetalleMoto(${s.id})"><img src="${obtenerSrcFoto(s)}" /><div><small>${s.marca} • ${s.anio}</small><strong>${s.nombre}</strong><span>$${s.precio.toLocaleString()} USD</span></div></div>`).join("")}</div></div>` : ""}
   `;
   cambiarVista("detalle-moto");
 }
