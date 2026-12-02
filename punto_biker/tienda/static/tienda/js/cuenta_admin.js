@@ -176,120 +176,6 @@ async function procesarRecuperarPass(e) {
 }
 
 async 
-function obtenerCsrfTokenPB() {
-  const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
-  return match ? decodeURIComponent(match[1]) : "";
-}
-
-async function sincronizarSesionBackendPB() {
-  try {
-    const resp = await fetch("/api/auth/sesion/", { credentials: "same-origin" });
-    if (!resp.ok) return;
-    const data = await resp.json();
-    if (data.autenticado && data.usuario) {
-      sesionActual = data.usuario;
-      if (typeof guardarTodoDB === "function") guardarTodoDB();
-      if (typeof actualizarUIUsuario === "function") actualizarUIUsuario();
-    } else if (sesionActual) {
-      sesionActual = null;
-      if (typeof guardarTodoDB === "function") guardarTodoDB();
-      if (typeof actualizarUIUsuario === "function") actualizarUIUsuario();
-    }
-  } catch (e) {
-    // En entornos est?ticos sin backend activo conserva la sesi?n local existente
-  }
-}
-
-async function procesarAuth(event) {
-  if (event && event.preventDefault) event.preventDefault();
-  if (typeof limpiarMensajeWebAuth === "function") limpiarMensajeWebAuth();
-
-  const emailEl = document.getElementById("auth-email");
-  const passEl = document.getElementById("auth-pass");
-  const nombreEl = document.getElementById("auth-nombre");
-  const chkTerminos = document.getElementById("chk-acepto-terminos");
-  const btnSubmit = document.getElementById("btn-auth-submit");
-
-  const email = (emailEl ? emailEl.value : "").trim();
-  const password = passEl ? passEl.value : "";
-  const nombre = (nombreEl ? nombreEl.value : "").trim();
-  const esRegistro = (typeof modoAuth !== "undefined" && modoAuth === "register");
-
-  if (esRegistro) {
-    if (!nombre) {
-      mostrarMensajeWebAuth("Ingresa tu nombre completo para registrarte.");
-      return;
-    }
-    if (password.length < 8) {
-      mostrarMensajeWebAuth("La contrase?a debe tener al menos 8 caracteres.");
-      return;
-    }
-    if (chkTerminos && !chkTerminos.checked) {
-      mostrarMensajeWebAuth("Debes aceptar los T?rminos y Condiciones y el Aviso de Privacidad.");
-      return;
-    }
-  }
-
-  const endpoint = esRegistro ? "/api/auth/registro/" : "/api/auth/login/";
-  const payload = esRegistro ? { nombre, email, password } : { email, password };
-
-  if (btnSubmit) btnSubmit.disabled = true;
-  try {
-    const resp = await fetch(endpoint, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: {
-        "Content-Type": "application/json",
-        "X-CSRFToken": obtenerCsrfTokenPB(),
-      },
-      body: JSON.stringify(payload),
-    });
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok || !data.ok) {
-      mostrarMensajeWebAuth(data.error || "No se pudo completar la autenticaci?n.");
-      return;
-    }
-
-    sesionActual = data.usuario;
-    if (!Array.isArray(usuarios)) usuarios = [];
-    if (!usuarios.some(u => (u.email || "").toLowerCase() === (data.usuario.email || "").toLowerCase())) {
-      usuarios.push({
-        nombre: data.usuario.nombre,
-        email: data.usuario.email,
-        rol: data.usuario.rol,
-      });
-    }
-    if (typeof guardarTodoDB === "function") guardarTodoDB();
-    if (typeof actualizarUIUsuario === "function") actualizarUIUsuario();
-
-    const modal = document.getElementById("modal-auth");
-    if (modal) modal.classList.add("hidden");
-    if (event && event.target && typeof event.target.reset === "function") event.target.reset();
-  } catch (err) {
-    mostrarMensajeWebAuth("Error de conexi?n con el servidor de autenticaci?n.");
-  } finally {
-    if (btnSubmit) btnSubmit.disabled = false;
-  }
-}
-
-async function cerrarSesion() {
-  try {
-    await fetch("/api/auth/logout/", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "X-CSRFToken": obtenerCsrfTokenPB() },
-    });
-  } catch (e) {}
-  sesionActual = null;
-  if (typeof guardarTodoDB === "function") guardarTodoDB();
-  if (typeof actualizarUIUsuario === "function") actualizarUIUsuario();
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  sincronizarSesionBackendPB();
-});
-
-
 function cerrarSesion() {
   sesionActual = null;
   clearTimeout(SEGURIDAD.timerInactividad);
@@ -648,4 +534,115 @@ inicializarAdminCifrado().then(() => {
   renderCarruselMarcas();
   renderCatalogo();
   actualizarCarritoUI();
+});
+
+function obtenerCsrfTokenPB() {
+  const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+  return match ? decodeURIComponent(match[1]) : "";
+}
+
+async function sincronizarSesionBackendPB() {
+  try {
+    const resp = await fetch("/api/auth/sesion/", { credentials: "same-origin" });
+    if (!resp.ok) return;
+    const data = await resp.json();
+    if (data.autenticado && data.usuario) {
+      sesionActual = data.usuario;
+      if (typeof guardarTodoDB === "function") guardarTodoDB();
+      if (typeof actualizarUIUsuario === "function") actualizarUIUsuario();
+    } else if (sesionActual) {
+      sesionActual = null;
+      if (typeof guardarTodoDB === "function") guardarTodoDB();
+      if (typeof actualizarUIUsuario === "function") actualizarUIUsuario();
+    }
+  } catch (e) {}
+}
+
+async function procesarAuth(event) {
+  if (event && event.preventDefault) event.preventDefault();
+  if (typeof limpiarMensajeWebAuth === "function") limpiarMensajeWebAuth();
+
+  const emailEl = document.getElementById("auth-email");
+  const passEl = document.getElementById("auth-pass");
+  const nombreEl = document.getElementById("auth-nombre");
+  const chkTerminos = document.getElementById("chk-acepto-terminos");
+  const btnSubmit = document.getElementById("btn-auth-submit");
+
+  const email = (emailEl ? emailEl.value : "").trim();
+  const password = passEl ? passEl.value : "";
+  const nombre = (nombreEl ? nombreEl.value : "").trim();
+  const esRegistro = (typeof modoAuth !== "undefined" && modoAuth === "register");
+
+  if (esRegistro) {
+    if (!nombre) {
+      mostrarMensajeWebAuth("Ingresa tu nombre completo para registrarte.");
+      return;
+    }
+    if (password.length < 8) {
+      mostrarMensajeWebAuth("La contrase?a debe tener al menos 8 caracteres.");
+      return;
+    }
+    if (chkTerminos && !chkTerminos.checked) {
+      mostrarMensajeWebAuth("Debes aceptar los T?rminos y Condiciones y el Aviso de Privacidad.");
+      return;
+    }
+  }
+
+  const endpoint = esRegistro ? "/api/auth/registro/" : "/api/auth/login/";
+  const payload = esRegistro ? { nombre, email, password } : { email, password };
+
+  if (btnSubmit) btnSubmit.disabled = true;
+  try {
+    const resp = await fetch(endpoint, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": obtenerCsrfTokenPB(),
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || !data.ok) {
+      mostrarMensajeWebAuth(data.error || "No se pudo completar la autenticaci?n.");
+      return;
+    }
+
+    sesionActual = data.usuario;
+    if (!Array.isArray(usuarios)) usuarios = [];
+    if (!usuarios.some(u => (u.email || "").toLowerCase() === (data.usuario.email || "").toLowerCase())) {
+      usuarios.push({
+        nombre: data.usuario.nombre,
+        email: data.usuario.email,
+        rol: data.usuario.rol,
+      });
+    }
+    if (typeof guardarTodoDB === "function") guardarTodoDB();
+    if (typeof actualizarUIUsuario === "function") actualizarUIUsuario();
+
+    const modal = document.getElementById("modal-auth");
+    if (modal) modal.classList.add("hidden");
+    if (event && event.target && typeof event.target.reset === "function") event.target.reset();
+  } catch (err) {
+    mostrarMensajeWebAuth("Error de conexi?n con el servidor de autenticaci?n.");
+  } finally {
+    if (btnSubmit) btnSubmit.disabled = false;
+  }
+}
+
+async function cerrarSesion() {
+  try {
+    await fetch("/api/auth/logout/", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "X-CSRFToken": obtenerCsrfTokenPB() },
+    });
+  } catch (e) {}
+  sesionActual = null;
+  if (typeof guardarTodoDB === "function") guardarTodoDB();
+  if (typeof actualizarUIUsuario === "function") actualizarUIUsuario();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  sincronizarSesionBackendPB();
 });
